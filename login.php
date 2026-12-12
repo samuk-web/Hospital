@@ -1,87 +1,58 @@
 <?php
 session_start();
 
-if (!empty($_SESSION['usuario_id'])) {
-    header('Location: index.php');
+require_once __DIR__ . '/db.php';
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Location: ../login.php');
     exit;
 }
 
-$erro = $_SESSION['erro_login'] ?? '';
-unset($_SESSION['erro_login']);
+$email = trim($_POST['email'] ?? '');
+$senha = $_POST['senha'] ?? '';
 
-$emailAnterior = $_SESSION['email_login'] ?? '';
-unset($_SESSION['email_login']);
+function falhar_login($mensagem, $email)
+{
+    $_SESSION['erro_login']  = $mensagem;
+    $_SESSION['email_login'] = $email;
+    header('Location: ../login.php');
+    exit;
+}
 
-$temLogo = file_exists(__DIR__ . '/img/logo.svg');
-?>
-<!DOCTYPE html>
-<html lang="pt-BR">
+if (!filter_var($email, FILTER_VALIDATE_EMAIL) || $senha === ''
+    || strlen($email) > 32 || strlen($senha) > 32) {
+    falhar_login('Preencha o e-mail e a senha corretamente.', $email);
+}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+try {
 
-    <title>VidaSaúde | Login</title>
+    $sql = "SELECT f.id, f.nome, f.senha_hash, c.perfil
+              FROM funcionarios f
+              INNER JOIN cargos c ON c.id = f.cargo_id
+             WHERE f.email = ? AND f.status = 'ativo'
+             LIMIT 1";
 
-    <link rel="icon" type="image/svg+xml" href="img/logo.svg">
-    <link rel="stylesheet" href="css/style.css">
-</head>
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([$email]);
+    $usuario = $stmt->fetch();
 
-<body class="pagina-login">
+    if ($usuario && password_verify($senha, $usuario['senha_hash'])) {
 
-    <main class="caixa-login">
+        session_regenerate_id(true);
 
-        <div class="marca-login">
-            <?php if ($temLogo): ?>
-                <img src="img/logo.svg" alt="Logotipo VidaSaúde">
-            <?php endif; ?>
-            <h1>VidaSaúde</h1>
-            <p>Sistema de Gerenciamento de Atendimentos</p>
-        </div>
+        $_SESSION['usuario_id']     = $usuario['id'];
+        $_SESSION['usuario_nome']   = $usuario['nome'];
+        $_SESSION['usuario_perfil'] = $usuario['perfil'];
+        $_SESSION['ultimo_acesso']  = time();
 
-        <h2>Acesso ao sistema</h2>
-        <p class="dica" style="margin-top:-10px; margin-bottom:18px;">Entre com suas credenciais institucionais para continuar.</p>
+        header('Location: ../index.php');
+        exit;
+    }
 
-        <?php if ($erro): ?>
-            <p class="alerta alerta-erro"><?= htmlspecialchars($erro, ENT_QUOTES, 'UTF-8') ?></p>
-        <?php endif; ?>
+    falhar_login('E-mail ou senha inválidos, ou acesso desativado.', $email);
 
-        <form action="php/login.php" method="POST">
+} catch (PDOException $e) {
 
-            <div class="campo">
-                <label for="email">E-mail</label>
-                <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    maxlength="32"
-                    value="<?= htmlspecialchars($emailAnterior, ENT_QUOTES, 'UTF-8') ?>"
-                    class="<?= $erro ? 'campo-erro' : '' ?>"
-                    required
-                    autofocus
-                >
-            </div>
-
-            <div class="campo">
-                <label for="senha">Senha</label>
-                <input
-                    type="password"
-                    id="senha"
-                    name="senha"
-                    maxlength="32"
-                    class="<?= $erro ? 'campo-erro' : '' ?>"
-                    required
-                >
-            </div>
-
-            <button type="submit" class="botao botao-largo">Entrar</button>
-
-        </form>
-
-        <p class="nota-login">Acesso restrito a funcionários cadastrados pelo administrador.</p>
-
-    </main>
-
-</body>
-
-</html>
+    error_log($e->getMessage());
+    falhar_login('Ocorreu um erro ao realizar o login. Tente novamente.', $email);
+}

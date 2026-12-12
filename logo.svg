@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>VidaSaúde</title>
+  <!-- Braço horizontal da cruz (azul mais claro) -->
+  <rect x="4" y="22" width="56" height="20" rx="8" fill="#2a7cc7"/>
+  <!-- Braço vertical da cruz (azul principal) -->
+  <rect x="22" y="4" width="20" height="56" rx="8" fill="#0b5394"/>
+  <!-- Coração branco no centro -->
+  <path d="M32 41.5 C21.5 34.5 22.5 24.5 28.3 24.5 C30.4 24.5 31.5 25.9 32 27.2
+           C32.5 25.9 33.6 24.5 35.7 24.5 C41.5 24.5 42.5 34.5 32 41.5 Z" fill="#ffffff"/>
+  <!-- Batimento cardíaco dentro do coração -->
+  <polyline points="25.5,31.5 29,31.5 30.6,28.3 32.6,35 34.3,30 35.3,31.5 38.5,31.5"
+            fill="none" stroke="#0b5394" stroke-width="1.7"
+            stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
