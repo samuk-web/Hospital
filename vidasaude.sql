@@ -235,3 +235,20 @@ FROM (
 CROSS JOIN estados e
 WHERE e.sigla = 'CE';
 
+INSERT INTO funcionarios
+(nome, sobrenome, data_nascimento, genero, cpf, cargo_id, cns, celular, email, senha_hash)
+SELECT
+  'Administrador',
+  'Sistema',
+  '2000-01-01',
+  'Outro',
+  '52998224725',
+  c.id,
+  '898001234567890',
+  '85999999999',
+  'admin@vidasaude.local',
+  '$2y$12$JMWdpC/6c8oeSi8SrUAbtO9t04D0txrJDUEONRdLU9GFFS6gpp6By'
+FROM cargos c
+WHERE c.perfil = 'admin'
+LIMIT 1;
+
